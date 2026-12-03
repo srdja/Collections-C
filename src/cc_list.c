@@ -1227,7 +1227,8 @@ void cc_list_foreach(CC_List *list, void (*op) (void *e))
 
 /**
  * A fold/reduce function that collects all of the elements in the list
- * together.
+ * together. If the list contains exactly one element, there is nothing to
+ * combine: fn is not invoked and result is left unmodified.
  *
  * @param[in] list the list on which this operation is performed
  * @param[in] fn the operation function that is to be invoked on list array
@@ -1244,7 +1245,9 @@ enum cc_stat cc_list_reduce(CC_List *list, void (*fn)(void *, void *, void *), v
 
     if (list_size == 1)
     {
-        fn(list->head->data, NULL, result);
+        /* With a single element there is no pair to combine, so the
+         * callback is not invoked (it would otherwise receive NULL as its
+         * second argument) and result is left untouched. */
         return CC_OK;
     }
 
