@@ -1176,6 +1176,27 @@ static MunitResult test_reduce1(const MunitParameter params[], void* fixture)
     return MUNIT_OK;
 }
 
+static MunitResult test_reduce_single_element(const MunitParameter params[], void* fixture)
+{
+    (void)params;
+    (void)fixture;
+
+    CC_List* list;
+    cc_list_new(&list);
+
+    int a = 7;
+    cc_list_add(list, &a);
+
+    int res = 42;
+    /* sum_reduce dereferences both arguments; it must not be called with NULL */
+    munit_assert_int(cc_list_reduce(list, sum_reduce, &res), ==, CC_OK);
+    munit_assert_int(res, ==, 42);
+
+    cc_list_destroy(list);
+
+    return MUNIT_OK;
+}
+
 static MunitResult test_reduce2(const MunitParameter params[], void* fixture)
 {
     (void)params;
@@ -1254,6 +1275,7 @@ static MunitTest test_suite_tests[] = {
     {(char*)"/list/test_filter1", test_filter1, pre_filled_lists, lists_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/list/test_filter2", test_filter2, pre_filled_lists, lists_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/list/test_reduce1", test_reduce1, pre_filled_lists, lists_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/list/test_reduce_single_element", test_reduce_single_element, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/list/test_reduce2", test_reduce2, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     { NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL }
 };
