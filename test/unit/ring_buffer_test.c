@@ -96,10 +96,42 @@ static MunitResult test_enqueue_past_capacity(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+static MunitResult test_enqueue_dequeue_roundtrip(const MunitParameter params[], void* fixture)
+{
+    (void)params;
+    (void)fixture;
+
+    CC_Rbuf* rbuf;
+    cc_rbuf_new(&rbuf);
+
+    uint64_t out = 0;
+
+    /* A single item must come back out of an empty buffer. */
+    cc_rbuf_enqueue(rbuf, 42);
+    munit_assert_size(cc_rbuf_size(rbuf), == , 1);
+    munit_assert_int(cc_rbuf_dequeue(rbuf, &out), == , CC_OK);
+    munit_assert_uint64(out, == , 42);
+    munit_assert_true(cc_rbuf_is_empty(rbuf));
+
+    /* Interleaved enqueue/dequeue keeps FIFO order across wrap-around. */
+    for (uint64_t i = 0; i < 100; i++) {
+        cc_rbuf_enqueue(rbuf, i);
+        cc_rbuf_enqueue(rbuf, i + 1000);
+        munit_assert_int(cc_rbuf_dequeue(rbuf, &out), == , CC_OK);
+        munit_assert_uint64(out, == , i);
+        munit_assert_int(cc_rbuf_dequeue(rbuf, &out), == , CC_OK);
+        munit_assert_uint64(out, == , i + 1000);
+    }
+
+    cc_rbuf_destroy(rbuf);
+    return MUNIT_OK;
+}
+
 static MunitTest test_suite_tests[] = {
     { (char*)"/ring_buffer/test_enqueue", test_enqueue, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     { (char*)"/ring_buffer/test_dequeue", test_dequeue, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     { (char*)"/ring_buffer/test_enqueue_past_capacity", test_enqueue_past_capacity, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    { (char*)"/ring_buffer/test_enqueue_dequeue_roundtrip", test_enqueue_dequeue_roundtrip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     { NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL }
 };
 

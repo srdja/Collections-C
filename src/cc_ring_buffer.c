@@ -93,7 +93,9 @@ size_t cc_rbuf_size(CC_Rbuf *rbuf)
 
 void cc_rbuf_enqueue(CC_Rbuf *rbuf, uint64_t item)
 {
-    if (rbuf->head == rbuf->tail)
+    /* Only advance the tail (dropping the oldest item) when the buffer is
+     * full; head == tail also holds when the buffer is empty. */
+    if (rbuf->size == rbuf->capacity)
         rbuf->tail = (rbuf->tail + 1) % rbuf->capacity;
 
     rbuf->buf[rbuf->head] = item;
